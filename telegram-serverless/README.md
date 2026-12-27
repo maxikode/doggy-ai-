@@ -1,6 +1,6 @@
 # Doggy AI — Telegram Serverless
 
-Отдельная реализация Doggy AI для встроенного Serverless Telegram. Эта папка — самостоятельный проект: её можно открыть как отдельный проект или копировать модули в Serverless → Library/Handlers в BotFather. Старый Python-код и прежняя Render-версия не используются.
+Отдельная JavaScript-реализация Doggy AI для встроенного Serverless Telegram. Она не запускает Render, HTTP-сервер или Long Polling. Telegram вызывает обработчик при получении сообщения.
 
 ## Что сохранено
 
@@ -15,17 +15,36 @@
 
 1. Открой @BotFather и выбери Doggy AI.
 2. Открой **Serverless** и включи переключатель.
-3. Открой **Library** и создай модуль с именем `lib/config`. Вставь туда содержимое `tgcloud/lib/config.js`.
-4. В `GROQ_API_KEY` вместо `PASTE_GROQ_API_KEY_HERE` укажи свой Groq API key.
+3. Открой **Library** и создай модуль `lib/config`. Вставь туда содержимое `tgcloud/lib/config.js`.
+4. В этом модуле замени `PASTE_GROQ_API_KEY_HERE` на свой Groq API key.
 5. В **Library** создай модуль `lib/groq` и вставь содержимое `tgcloud/lib/groq.js`.
 6. В **Handlers** создай обработчик `message` и вставь содержимое `tgcloud/handlers/message.js`.
-7. Сохрани изменения и проверь, что обработчик показывает **In sync**.
+7. Сохрани изменения. Проверь, что обработчик показывает **In sync**.
 
 Telegram Serverless сам связывает обработчик с входящими обновлениями и управляет webhook. Не нужно создавать Render Web Service, HTTP-сервер, включать Long Polling или вручную настраивать webhook.
 
+## Подключение через компьютер (если удобнее)
+
+В терминале выполни команды из корня этой папки:
+
+```bash
+npm install
+npx tgcloud login
+npm run status
+npm run deploy
+```
+
+Команда `npx tgcloud login` запросит отдельный **CLI Access token**: BotFather → Doggy AI → Serverless → CLI Access → Access token. Это не BOT_TOKEN Telegram и не Groq API key. После входа `npm run deploy` загрузит модули из папки `tgcloud/`.
+
+Для проверки обработчика без публикации можно использовать:
+
+```bash
+npx tgcloud run handlers/message '{ chat: { id: -100123, type: "supergroup" }, message_id: 1, text: "Догги, какие породы подходят для квартиры?" }'
+```
+
 ## Важно о ключе Groq
 
-В текущей опубликованной документации Serverless я не нашёл отдельного менеджера секретов или переменных окружения для кода обработчиков. Поэтому в тестовом варианте ключ задаётся в модуле `lib/config`. Не вставляй настоящий ключ в публичный GitHub-файл и не пересылай его в чаты. Если позже Telegram добавит отдельное хранилище секретов, ключ лучше перенести туда.
+В публичном GitHub-файле оставлен только placeholder. Настоящий ключ вводи в модуль `lib/config` внутри закрытого проекта Serverless через BotFather, а не в GitHub. Не присылай ключ в чат. В текущей документации Serverless я не нашёл отдельного менеджера секретов или переменных окружения для модулей, поэтому этот вариант использует закрытую Library-конфигурацию.
 
 ## Тестирование
 
@@ -36,10 +55,6 @@ Telegram Serverless сам связывает обработчик с входя
 
 Если бот не видит обычные сообщения в группе, проверь Privacy Mode у BotFather и права бота в группе.
 
-## Вариант через компьютер (необязательно)
-
-В этой папке лежит `tgcloud/` — стандартная структура Serverless-проекта. Для CLI можно создать проект командой `npm create @tgcloud/bot .` в отдельной копии папки, выполнить `npx tgcloud login` (токен берётся в BotFather → Serverless → CLI Access), затем `npx tgcloud push`. Не запускай CLI из корня старого Python-проекта.
-
 ## Важно про старую версию
 
-Не запускай Render Long Polling с тем же токеном одновременно с Serverless. Переключение на Serverless означает, что Telegram будет доставлять обновления в облачные обработчики. Основная Python-версия и папка `javascript-test` не переписывались.
+Не запускай Render Long Polling с тем же токеном одновременно с Serverless. Основная Python-версия и прежняя папка `javascript-test` не переписывались. Все изменения находятся только в ветке `javascript-test`.
