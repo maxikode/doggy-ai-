@@ -72,19 +72,31 @@ function redactSecrets(value) {
   return text;
 }
 
-// Small health server for Render. It is intentionally independent of the bot handlers.
+// Render terminates public HTTPS at its edge and forwards requests to this
+// process over HTTP. Bind to 0.0.0.0 and the PORT provided by Render.
 const server = http.createServer((req, res) => {
-  if (req.method !== "GET" || !["/", "/health"].includes(new URL(req.url, "http://localhost").pathname)) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not found");
+  const pathname = new URL(req.url || "/", "http://127.0.0.1").pathname;
+
+  if (req.method === "GET" && (pathname === "/" || pathname === "/health")) {
+    const body = JSON.stringify({
+      status: "ok",
+      service: "doggy-ai",
+      bot_mode: "telegram-long-polling",
+    });
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Length": Buffer.byteLength(body),
+      "Cache-Control": "no-store",
+    });
+    res.end(body);
     return;
   }
-  const body = "Doggy AI JavaScript test is running!";
-  res.writeHead(200, {
-    "Content-Type": "text/plain; charset=utf-8",
-    "Content-Length": Buffer.byteLength(body),
+
+  res.writeHead(404, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
   });
-  res.end(body);
+  res.end(JSON.stringify({ status: "not_found" }));
 });
 
 function extractQuestion(input, botUsername = "") {
