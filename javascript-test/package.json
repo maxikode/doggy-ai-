@@ -1,0 +1,19 @@
+{
+  "name": "doggy-ai-javascript-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Изолированная JavaScript-версия Doggy AI для тестирования",
+  "type": "module",
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "grammy": "^1.35.0",
+    "groq-sdk": "^0.15.0"
+  }
+}
