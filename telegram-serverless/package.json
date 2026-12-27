@@ -6,7 +6,7 @@
   "scripts": {
     "deploy": "tgcloud push",
     "status": "tgcloud status",
-    "test:message": "tgcloud run handlers/message"
+    "diff": "tgcloud diff"
   },
   "devDependencies": {
     "@tgcloud/cli": "^0.3.0"
