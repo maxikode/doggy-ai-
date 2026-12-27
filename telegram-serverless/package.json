@@ -1,0 +1,14 @@
+{
+  "name": "doggy-ai-telegram-serverless",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Doggy AI for Telegram Serverless",
+  "scripts": {
+    "deploy": "tgcloud push",
+    "status": "tgcloud status",
+    "test:message": "tgcloud run handlers/message"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "^0.3.0"
+  }
+}
